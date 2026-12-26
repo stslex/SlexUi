@@ -56,6 +56,7 @@ public enum SlexInk {
     // Set on detail labels only. Setting a second foreground style on an entire
     // form would also override AppKit's checkboxes, dividers and SF Symbol fills.
     public static var secondary: some ShapeStyle { DetailInk() }
+    public static let graphite = adaptive(0x50545c, 0x848994)
     public static let accent = adaptive(0x2c2d31, 0xededf0)
     public static let positive = adaptive(0x137543, 0x60dea0)
     public static let caution = adaptive(0xa34b00, 0xffb35d)

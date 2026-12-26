@@ -7,7 +7,7 @@ SwiftUI controls for macOS 26+ with Swift 6.2. Neutral glass, semantic status co
 Add the following dependency to Package.swift and the product to your target.
 
 ~~~swift
-.package(url: "https://github.com/stslex/SlexUi.git", exact: "1.0.1")
+.package(url: "https://github.com/stslex/SlexUi.git", exact: "1.1.0")
 .product(name: "SlexUi", package: "SlexUi")
 ~~~
 
@@ -64,15 +64,15 @@ Apply `.slexTheme()` to the content of each window, above split views and materi
 | --- | --- |
 | Navigation | `GlassTabs` moves a single glass highlight between stable integer IDs. The highlight stretches during travel while hit targets stay fixed. Give it two or three short titles. Symbols disappear together when space is limited. |
 | Single selection | `GlassSegments("Size", choices: [(0, "Small"), (1, "Large")], selection: $size)` uses the same sliding highlight with short text labels. Use stable IDs and a binding. Left and right arrow keys move the selection. |
-| Actions | Use `.buttonStyle(SlexActionStyle())` for a glass button with a label and an optional SF Symbol. Use `.prominent` for the main action, `.icon` for a toolbar symbol and `.row` for a clickable row. A destructive button role changes the tint. |
+| Actions | Use `.buttonStyle(SlexActionStyle())` for a glass button with a label and an optional SF Symbol. Use `.prominent` for the main action, `.icon` for a toolbar symbol and `.row` for a clickable row. A destructive button role changes the symbol, text and rim tint. Prominent actions use a stronger translucent tint and weight. Their ink stays adaptive in both appearances. |
 | Commands | `GlassBar` groups related controls on one material. Use `ControlPressStyle` with 32 pt labels. Give icon buttons an accessibility label. |
-| Forms | `SlexFormRows` separates and aligns fields. Clip the outer group once with `.clipShape(SlexMetrics.formShape)` so adjacent highlights meet at the divider. Apply `.slexFullRow()` to a direct child that owns its insets. Use this on a `Toggle` for a 40 pt row with a clickable label and a native switch. Use `SlexSwitchStyle(height:inset:)` outside a form. |
+| Forms | `SlexFormRows` separates and aligns fields. Clip the outer group once with `.clipShape(SlexMetrics.formShape)` so adjacent highlights meet at the divider. Apply `.slexFullRow()` to a direct child that owns its insets. Use this on a `Toggle` for a 40 pt row with a clickable label and a native switch. Use `SlexSwitchStyle(height:inset:)` outside a form. For a standard toggle that retains its system form layout, apply `.toggleStyle(SlexToggleStyle())`. Both use the graphite tint from Palette.swift. |
 | Lists | Put `DisclosureRowLabel` inside `SlexRowButton(inset:)`. Include padding in the label so blank space responds to clicks. Place links, switches and other actions outside that button. Use `.slexRowSurface(fill)` on the stack enclosing a standalone row and its details. Use `SlexMetrics.rowShape` for the focus ring. The caller owns expansion and its accessibility value. Wrap the details in `DisclosureContent(expanded:)` to animate height changes while keeping the summary still. Set `expandable: false` for static rows and `running: true` for visible, active work. Provide the reason for action in text. |
 | State | `StatusGlyph` uses SF Symbols. Pair `SlexInk` colors with distinct symbols and labels. Keep decorative symbols hidden from VoiceOver. |
 | Progress | `ProgressRing` takes a fraction and arbitrary center content. Pass `segments:` for equal steps. For custom artwork, `RingSegments` provides a filled shape with a matching `.track`. Set the first segment’s center angle, gap, width and corner radius. Provide a numeric equivalent. Use `CountText` for changing integers and `ActivityRing` while the duration is unknown. |
 | Sizing | `SlexMetrics` provides a 16 pt inset, 8 pt gap and 52/40 pt rows with 30/24 pt glyphs. `SlexType` uses system type, rounded headings and monospaced IDs. |
 
-Use the system popover or window as the base. Use `SlexGlass(in:tint:)` for button and selection backgrounds. It uses native macOS glass, draws the semantic tint separately and keeps pointer hit testing on the control. Apply it only to the background to preserve the control's focus behavior. Keep the list on a stable surface. Reduce Transparency uses an opaque control background. Increase Contrast adds outlines.
+Use the system popover or window as the base. Use `SlexGlass(in:tint:)` for surfaces and button backgrounds. Use `SlexSelection(in:)` for a variable-width selected item and `SlexListSelection` for a moving row. The same contour should follow the item on hover, press and selection. It uses native macOS glass, draws the semantic tint separately and keeps pointer hit testing on the control. Apply it only to the background to preserve the control's focus behavior. Keep the list on a stable surface. Reduce Transparency uses an opaque control background. Increase Contrast adds outlines.
 
 ## Motion
 

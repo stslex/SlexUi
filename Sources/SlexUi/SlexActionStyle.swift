@@ -32,7 +32,6 @@ public struct SlexActionStyle: ButtonStyle {
         private var accent: Color { destructive ? SlexInk.critical : SlexInk.accent }
         private var compact: Bool { size == .small || size == .mini }
         private var ink: Color {
-            if prominent { return scheme == .dark ? .black : .white }
             return destructive || kind == .icon ? accent : palette.primary
         }
 
@@ -42,7 +41,7 @@ public struct SlexActionStyle: ButtonStyle {
                     configuration.label
                         .slexTheme()
                         .background {
-                            let fill = accent.opacity(down ? 0.13 : hot ? 0.065 : 0)
+                            let fill = accent.opacity(down ? 0.09 : hot ? 0.045 : 0)
                             if flushRow {
                                 Rectangle().fill(fill)
                             } else {
@@ -73,24 +72,14 @@ public struct SlexActionStyle: ButtonStyle {
         }
 
         private var surface: some View {
-            let shape = RoundedRectangle(cornerRadius: destructive ? 11 : (compact || kind == .icon ? 16 : 18), style: .circular)
-            let tint = prominent ? accent : accent.opacity(destructive ? 0.09 : 0.045)
-            return SlexGlass(in: shape, tint: tint)
+            let shape = Capsule()
+            let depth = destructive ? 0.065 : prominent ? (scheme == .dark ? 0.15 : 0.14) : 0.012
+            return SlexGlass(in: shape, tint: accent.opacity(depth))
                 .overlay {
-                    if !opaque {
-                        shape.fill(
-                            LinearGradient(
-                                colors: [
-                                    .white.opacity(prominent ? 0.12 : scheme == .dark ? 0.10 : 0.42),
-                                    .clear,
-                                ],
-                                startPoint: .top, endPoint: .bottom)
-                        )
-                    }
-                    shape.fill((down ? Color.black : accent).opacity(down ? 0.13 : hot ? 0.09 : 0))
+                    shape.fill((down ? Color.black : accent).opacity(down ? 0.13 : hot ? 0.075 : 0))
                     shape.strokeBorder(
                         (contrast == .increased ? palette.primary : accent)
-                            .opacity(contrast == .increased ? 0.7 : hot ? 0.38 : 0.16),
+                            .opacity(contrast == .increased ? 0.7 : hot ? 0.38 : destructive ? 0.32 : prominent ? 0.22 : 0.09),
                         lineWidth: contrast == .increased ? 1.5 : 0.8)
                 }
                 .clipShape(shape)

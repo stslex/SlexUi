@@ -30,26 +30,58 @@ public struct SlexGlass<Contour: InsettableShape>: View {
         self.tint = tint
     }
 
+    @Environment(\.colorSchemeContrast) private var contrast
+
     public var body: some View {
+        let dark = scheme == .dark
         ZStack {
             if opaque {
                 shape.fill(Color(nsColor: .controlBackgroundColor))
+                shape.fill(tint)
             } else {
+                // Leave the native backdrop unmasked. A second clip around the
+                // stack cuts off the lens rim and flattens the material.
                 Color.clear.glassEffect(.regular, in: shape)
-                shape.fill(LinearGradient(
-                    colors: [.white.opacity(scheme == .dark ? 0.13 : 0.56),
-                             .white.opacity(scheme == .dark ? 0.035 : 0.19)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing))
+                shape.fill(tint)
+                shape.fill(LinearGradient(stops: [
+                    .init(color: .white.opacity(dark ? 0.21 : 0.65), location: 0),
+                    .init(color: .white.opacity(dark ? 0.055 : 0.21), location: 0.27),
+                    .init(color: .clear, location: 0.57),
+                    .init(color: .black.opacity(dark ? 0.06 : 0.035), location: 0.89),
+                    .init(color: .white.opacity(dark ? 0.08 : 0.24), location: 1)
+                ], startPoint: .topLeading, endPoint: .bottomTrailing))
                 shape.strokeBorder(LinearGradient(
-                    colors: [.white.opacity(scheme == .dark ? 0.20 : 0.86), .clear,
-                             .primary.opacity(0.06)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.75)
+                    colors: [.white.opacity(dark ? 0.61 : 0.96), .white.opacity(0.13),
+                             .black.opacity(dark ? 0.2 : 0.12), .white.opacity(dark ? 0.32 : 0.8)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.9)
             }
-            shape.fill(tint)
+            if contrast == .increased || opaque {
+                shape.strokeBorder(.primary.opacity(contrast == .increased ? 0.62 : 0.26))
+            }
         }
-        .clipShape(shape)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// A persistent selection has a lit rim and a stronger tint than pointer hover.
+/// Use on variable-width items, or SlexListSelection for uniform rows.
+public struct SlexSelection<Contour: InsettableShape>: View {
+    private let shape: Contour
+    @Environment(\.slexPalette) private var palette
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+
+    public init(in shape: Contour) { self.shape = shape }
+
+    public var body: some View {
+        SlexGlass(in: shape, tint: palette.selection.opacity(scheme == .dark ? 0.125 : 0.14))
+            .overlay {
+                shape.strokeBorder(palette.selection.opacity(scheme == .dark ? 0.18 : 0.22))
+            }
+            .shadow(color: .black.opacity(opaque ? 0 : scheme == .dark ? 0.24 : 0.12), radius: 3, y: 1.5)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

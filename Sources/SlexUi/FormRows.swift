@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// A neutral on-state for native switches. Keep status colors for status.
+public struct SlexToggleStyle: ToggleStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration)
+            .toggleStyle(.switch)
+            .tint(SlexInk.graphite)
+    }
+}
+
 /// One full-width label beside a real macOS switch. The two targets are
 /// siblings so the native drag, keyboard and VoiceOver actions run only once.
 public struct SlexSwitchStyle: ToggleStyle {
@@ -27,7 +38,7 @@ public struct SlexSwitchStyle: ToggleStyle {
             .accessibilityHidden(true)
 
             Toggle(configuration)
-                .toggleStyle(.switch)
+                .toggleStyle(SlexToggleStyle())
                 .labelsHidden()
                 .fixedSize()
                 .padding(.trailing, inset)

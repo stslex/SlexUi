@@ -38,7 +38,7 @@ public struct GlassRail: View {
                     .frame(width: 68, height: height)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(ControlPressStyle())
+                .buttonStyle(RailPress(shape: shape))
                 .focusable()
                 .focused($focused, equals: item.id)
                 .focusEffectDisabled()
@@ -59,9 +59,7 @@ public struct GlassRail: View {
                 SelectionTravel(position: CGFloat(index)) { pose in
                     let end = CGFloat(items.count - 1)
                     let slot = min(end - pose.stretch / 2, max(pose.stretch / 2, pose.slot))
-                    SlexGlass(in: shape, tint: palette.primary.opacity(0.075))
-                        .overlay(shape.strokeBorder(.white.opacity(opaque ? 0 : 0.24)))
-                        .shadow(color: .black.opacity(opaque ? 0 : 0.12), radius: 5, y: 2)
+                    SlexSelection(in: shape)
                         .frame(width: 68, height: height)
                         .scaleEffect(x: 1 - 0.13 * pose.stretch, y: 1 + pose.stretch)
                         .offset(y: height * slot)
@@ -72,12 +70,8 @@ public struct GlassRail: View {
         .padding(4)
         .background {
             let outer = RoundedRectangle(cornerRadius: 23, style: .continuous)
-            if opaque { outer.fill(Color(nsColor: .controlBackgroundColor)) }
-            else {
-                Color.clear.glassEffect(.regular, in: outer)
-                    .background(.primary.opacity(0.045), in: outer)
-                    .overlay(outer.strokeBorder(.primary.opacity(0.075), lineWidth: 0.7))
-            }
+            SlexGlass(in: outer)
+                .shadow(color: .black.opacity(opaque ? 0 : 0.14), radius: 8, y: 3)
         }
         .onChange(of: focused) {
             keyboardFocus = focused != nil && NSApp.currentEvent?.type == .keyDown
@@ -93,5 +87,24 @@ public struct GlassRail: View {
             return .handled
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+private struct RailPress: ButtonStyle {
+    let shape: RoundedRectangle
+    @Environment(\.slexMotion) private var motion
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                shape.fill(.primary.opacity(configuration.isPressed ? 0.115 : hovered && enabled ? 0.055 : 0))
+            }
+            .contentShape(Rectangle())
+            .opacity(enabled ? 1 : 0.55)
+            .onHover { hovered = $0 }
+            .animation(motion.quick, value: hovered)
+            .animation(motion.quick, value: configuration.isPressed)
     }
 }

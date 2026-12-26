@@ -68,9 +68,6 @@ public struct SlexListSelection: View {
     private let index: Int
     private let rowHeight: CGFloat
     private let spacing: CGFloat
-    @Environment(\.slexPalette) private var palette
-    @Environment(\.colorSchemeContrast) private var contrast
-
     public init(index: Int, rowHeight: CGFloat, spacing: CGFloat = 0) {
         self.index = index
         self.rowHeight = rowHeight
@@ -79,9 +76,7 @@ public struct SlexListSelection: View {
 
     public var body: some View {
         SelectionTravel(position: CGFloat(index)) { pose in
-            let shape = SlexMetrics.rowShape
-            SlexGlass(in: shape, tint: palette.selection.opacity(0.06))
-                .overlay(shape.strokeBorder(palette.selection.opacity(contrast == .increased ? 0.62 : 0.14)))
+            SlexSelection(in: SlexMetrics.rowShape)
                 .frame(height: rowHeight)
                 .scaleEffect(x: 1 - pose.stretch * 0.04, y: 1 + pose.stretch * 0.36)
                 .offset(y: pose.slot * (rowHeight + spacing))
