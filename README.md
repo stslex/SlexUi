@@ -7,11 +7,11 @@ SwiftUI controls for macOS 26+ with Swift 6.2. Neutral glass, semantic status co
 Add the following dependency to Package.swift and the product to your target.
 
 ~~~swift
-.package(url: "https://github.com/stslex/SlexUi.git", exact: "1.0.0")
+.package(url: "https://github.com/stslex/SlexUi.git", exact: "1.0.1")
 .product(name: "SlexUi", package: "SlexUi")
 ~~~
 
-From the package root, run `swift test` and `swift run DesignGallery`. The [gallery](Sources/DesignGallery/DesignGallery.swift) uses an in-memory video queue. Switch between the queue and actions, try successive clicks on the rail and change the theme or motion setting.
+From the package root, run `swift test` and `swift run DesignGallery`. With a graphical session, run `SLEX_UI_WINDOW_TESTS=1 swift test` to sample the actual selection after a five-second pause and a reversal. The [gallery](Sources/DesignGallery/DesignGallery.swift) uses an in-memory video queue. Switch between the queue and actions, try successive clicks on the rail and change the theme or motion setting.
 
 ~~~swift
 import SlexUi
@@ -72,7 +72,7 @@ Apply `.slexTheme()` to the content of each window, above split views and materi
 | Progress | `ProgressRing` takes a fraction and arbitrary center content. Pass `segments:` for equal steps. For custom artwork, `RingSegments` provides a filled shape with a matching `.track`. Set the first segment’s center angle, gap, width and corner radius. Provide a numeric equivalent. Use `CountText` for changing integers and `ActivityRing` while the duration is unknown. |
 | Sizing | `SlexMetrics` provides a 16 pt inset, 8 pt gap and 52/40 pt rows with 30/24 pt glyphs. `SlexType` uses system type, rounded headings and monospaced IDs. |
 
-Use the system popover or window as the base. Use `SlexGlass(in:tint:)` for button and selection backgrounds. It keeps the AppKit blur active across app switches and draws the tint separately. Apply it only to the background to preserve the control's focus behavior. Keep the list on a stable surface. Reduce Transparency uses an opaque control background. Increase Contrast adds outlines.
+Use the system popover or window as the base. Use `SlexGlass(in:tint:)` for button and selection backgrounds. It uses native macOS glass, draws the semantic tint separately and keeps pointer hit testing on the control. Apply it only to the background to preserve the control's focus behavior. Keep the list on a stable surface. Reduce Transparency uses an opaque control background. Increase Contrast adds outlines.
 
 ## Motion
 

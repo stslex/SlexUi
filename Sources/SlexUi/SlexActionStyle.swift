@@ -73,7 +73,7 @@ public struct SlexActionStyle: ButtonStyle {
         }
 
         private var surface: some View {
-            let shape = RoundedRectangle(cornerRadius: destructive ? 11 : 22, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: destructive ? 11 : (compact || kind == .icon ? 16 : 18), style: .circular)
             let tint = prominent ? accent : accent.opacity(destructive ? 0.09 : 0.045)
             return SlexGlass(in: shape, tint: tint)
                 .overlay {
@@ -93,6 +93,7 @@ public struct SlexActionStyle: ButtonStyle {
                             .opacity(contrast == .increased ? 0.7 : hot ? 0.38 : 0.16),
                         lineWidth: contrast == .increased ? 1.5 : 0.8)
                 }
+                .clipShape(shape)
                 .shadow(
                     color: .black.opacity(down || opaque ? 0 : hot ? 0.15 : 0.08), radius: hot ? 4 : 2,
                     y: hot ? 2 : 1

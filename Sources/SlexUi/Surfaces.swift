@@ -35,29 +35,22 @@ public struct SlexGlass<Contour: InsettableShape>: View {
             if opaque {
                 shape.fill(Color(nsColor: .controlBackgroundColor))
             } else {
-                ControlGlassMaterial()
-                    .clipShape(shape)
-                shape.fill(.white.opacity(scheme == .dark ? 0.11 : 0.70))
+                Color.clear.glassEffect(.regular, in: shape)
+                shape.fill(LinearGradient(
+                    colors: [.white.opacity(scheme == .dark ? 0.13 : 0.56),
+                             .white.opacity(scheme == .dark ? 0.035 : 0.19)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing))
+                shape.strokeBorder(LinearGradient(
+                    colors: [.white.opacity(scheme == .dark ? 0.20 : 0.86), .clear,
+                             .primary.opacity(0.06)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.75)
             }
             shape.fill(tint)
         }
+        .clipShape(shape)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-}
-
-// Limit active appearance to the backdrop. Keyboard focus, hover and the
-// enabled state of the controls still follow the window.
-private struct ControlGlassMaterial: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.blendingMode = .withinWindow
-        view.material = .popover
-        view.state = .active
-        return view
-    }
-
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
 
 /// A single shared material for related controls. Content rows stay on the base surface.

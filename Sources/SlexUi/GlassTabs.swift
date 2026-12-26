@@ -66,6 +66,7 @@ public struct GlassTabs: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.layoutDirection) private var direction
     @FocusState private var focused: Int?
+    @State private var keyboardFocus = false
     private let items: [SlexTab]
     @Binding private var selection: Int
 
@@ -82,6 +83,7 @@ public struct GlassTabs: View {
             ForEach(items) { item in
                 let selected = item.id == selection
                 Button {
+                    keyboardFocus = NSApp.currentEvent?.type == .keyDown
                     if !selected { selection = item.id }
                 } label: {
                     label(item, selected, icon: width >= 115)
@@ -94,7 +96,7 @@ public struct GlassTabs: View {
                 .focused($focused, equals: item.id)
                 .focusEffectDisabled()
                 .overlay {
-                    if focused == item.id {
+                    if focused == item.id && (keyboardFocus || contrast == .increased) {
                         Capsule()
                             .strokeBorder(palette.primary.opacity(contrast == .increased ? 0.8 : 0.36), lineWidth: 1.5)
                             .background(!selected ? palette.primary.opacity(0.065) : .clear, in: Capsule())
@@ -107,6 +109,9 @@ public struct GlassTabs: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        .onChange(of: focused) {
+            keyboardFocus = focused != nil && NSApp.currentEvent?.type == .keyDown
+        }
         .onChange(of: selection) {
             if focused != nil && focused != selection { focused = selection }
         }
@@ -114,6 +119,7 @@ public struct GlassTabs: View {
             guard let index = items.firstIndex(where: { $0.id == (focused ?? selection) }) else {
                 return .ignored
             }
+            keyboardFocus = true
             let forward = (press.key == .rightArrow) == (direction == .leftToRight)
             let next = (index + (forward ? 1 : items.count - 1)) % items.count
             focused = items[next].id

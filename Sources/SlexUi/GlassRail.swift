@@ -6,6 +6,7 @@ public struct GlassRail: View {
     private let items: [SlexTab]
     @Binding private var selection: Int
     @FocusState private var focused: Int?
+    @State private var keyboardFocus = false
     @Environment(\.slexMotion) private var motion
     @Environment(\.slexPalette) private var palette
     @Environment(\.colorSchemeContrast) private var contrast
@@ -22,7 +23,7 @@ public struct GlassRail: View {
         VStack(spacing: 0) {
             ForEach(items) { item in
                 let selected = item.id == selection
-                Button { selection = item.id } label: {
+                Button { keyboardFocus = NSApp.currentEvent?.type == .keyDown; selection = item.id } label: {
                     VStack(spacing: 6) {
                         Image(systemName: item.symbol)
                             .font(.system(size: 19, weight: selected ? .semibold : .regular))
@@ -42,7 +43,7 @@ public struct GlassRail: View {
                 .focused($focused, equals: item.id)
                 .focusEffectDisabled()
                 .overlay {
-                    if focused == item.id {
+                    if focused == item.id && (keyboardFocus || contrast == .increased) {
                         shape.strokeBorder(palette.primary.opacity(contrast == .increased ? 0.9 : 0.44), lineWidth: 1.5)
                             .allowsHitTesting(false)
                     }
@@ -72,11 +73,19 @@ public struct GlassRail: View {
         .background {
             let outer = RoundedRectangle(cornerRadius: 23, style: .continuous)
             if opaque { outer.fill(Color(nsColor: .controlBackgroundColor)) }
-            else { Color.clear.glassEffect(.regular, in: outer) }
+            else {
+                Color.clear.glassEffect(.regular, in: outer)
+                    .background(.primary.opacity(0.045), in: outer)
+                    .overlay(outer.strokeBorder(.primary.opacity(0.075), lineWidth: 0.7))
+            }
+        }
+        .onChange(of: focused) {
+            keyboardFocus = focused != nil && NSApp.currentEvent?.type == .keyDown
         }
         .onChange(of: selection) { if focused != nil { focused = selection } }
         .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
             guard let index = items.firstIndex(where: { $0.id == (focused ?? selection) }) else { return .ignored }
+            keyboardFocus = true
             let forward = press.key == .downArrow || press.key == .rightArrow
             let id = items[(index + (forward ? 1 : items.count - 1)) % items.count].id
             focused = id
