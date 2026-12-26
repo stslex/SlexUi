@@ -17,11 +17,12 @@ public struct SlexDivider: View {
     }
 }
 
-/// Keep the semantic color in a separate layer. macOS desaturates a native
-/// tinted glass effect as soon as the application loses focus.
+/// Sample the window behind this control. Keep the semantic tint and
+/// reflected light separate from the material and from keyboard focus.
 public struct SlexGlass<Contour: InsettableShape>: View {
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     private let shape: Contour
     private let tint: Color
 
@@ -30,8 +31,6 @@ public struct SlexGlass<Contour: InsettableShape>: View {
         self.tint = tint
     }
 
-    @Environment(\.colorSchemeContrast) private var contrast
-
     public var body: some View {
         let dark = scheme == .dark
         ZStack {
@@ -39,19 +38,18 @@ public struct SlexGlass<Contour: InsettableShape>: View {
                 shape.fill(Color(nsColor: .controlBackgroundColor))
                 shape.fill(tint)
             } else {
-                // Leave the native backdrop unmasked. A second clip around the
-                // stack cuts off the lens rim and flattens the material.
-                Color.clear.glassEffect(.regular, in: shape)
+                GlassMaterial(mode: .withinWindow)
+                    .clipShape(shape)
                 shape.fill(tint)
                 shape.fill(LinearGradient(stops: [
-                    .init(color: .white.opacity(dark ? 0.21 : 0.65), location: 0),
-                    .init(color: .white.opacity(dark ? 0.055 : 0.21), location: 0.27),
+                    .init(color: .white.opacity(dark ? 0.17 : 0.48), location: 0),
+                    .init(color: .white.opacity(dark ? 0.035 : 0.10), location: 0.27),
                     .init(color: .clear, location: 0.57),
                     .init(color: .black.opacity(dark ? 0.06 : 0.035), location: 0.89),
                     .init(color: .white.opacity(dark ? 0.08 : 0.24), location: 1)
                 ], startPoint: .topLeading, endPoint: .bottomTrailing))
                 shape.strokeBorder(LinearGradient(
-                    colors: [.white.opacity(dark ? 0.61 : 0.96), .white.opacity(0.13),
+                    colors: [.white.opacity(dark ? 0.54 : 0.94), .white.opacity(0.13),
                              .black.opacity(dark ? 0.2 : 0.12), .white.opacity(dark ? 0.32 : 0.8)],
                     startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.9)
             }
@@ -75,7 +73,7 @@ public struct SlexSelection<Contour: InsettableShape>: View {
     public init(in shape: Contour) { self.shape = shape }
 
     public var body: some View {
-        SlexGlass(in: shape, tint: palette.selection.opacity(scheme == .dark ? 0.125 : 0.14))
+        SlexGlass(in: shape, tint: palette.selection.opacity(scheme == .dark ? 0.105 : 0.11))
             .overlay {
                 shape.strokeBorder(palette.selection.opacity(scheme == .dark ? 0.18 : 0.22))
             }

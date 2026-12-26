@@ -46,6 +46,7 @@ private struct Gallery: View {
         .padding(SlexMetrics.inset)
         .slexTheme()
         .slexMotion(!reduceMotion)
+        .slexWindowGlass()
         .preferredColorScheme(appearance)
     }
 }
